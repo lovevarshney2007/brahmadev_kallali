@@ -146,7 +146,7 @@ export const useNotice = () => useContext(NoticeContext) || fallback;
 export function StatusPopup({ s, onClose }) {
   const { notify } = useNotice();
   useEffect(() => {
-    if (s?.text) notify({ kind: s.kind, message: s.text, onClose });
+    if (s?.text) notify({ kind: s.kind, title: s.title, message: s.text, onClose });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s]);
   return null;

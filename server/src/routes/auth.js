@@ -35,7 +35,6 @@ const resetLimiter = rateLimit({
 
 const RESET_TTL_MS = 30 * 60 * 1000;
 const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
-const GENERIC_FORGOT = { ok: true, message: 'If that email belongs to an admin account, a password reset link has been sent.' };
 
 router.post('/login', loginLimiter, ah(async (req, res) => {
   const email = String(req.body.email || '').toLowerCase().trim();
@@ -82,7 +81,11 @@ router.post('/change-password', requireAdmin, ah(async (req, res) => {
 router.post('/forgot-password', forgotLimiter, ah(async (req, res) => {
   const email = String(req.body.email || '').toLowerCase().trim();
   const admin = email && (await Admin.findOne({ email }));
-  if (admin) {
+  if (!admin) {
+    // Only trustees with an admin account can reset a password.
+    return res.status(403).json({ error: 'You are not an admin. This email is not registered for admin access.' });
+  }
+  {
     const token = crypto.randomBytes(32).toString('hex');
     admin.resetTokenHash = hashToken(token);
     admin.resetTokenExpires = new Date(Date.now() + RESET_TTL_MS);
@@ -103,8 +106,7 @@ router.post('/forgot-password', forgotLimiter, ah(async (req, res) => {
       console.error('Could not send password reset email:', err.message);
     }
   }
-  // Same answer whether or not the account exists, so emails cannot be probed.
-  res.json(GENERIC_FORGOT);
+  res.json({ ok: true, message: 'A password reset link has been sent to your email.' });
 }));
 
 router.post('/reset-password', resetLimiter, ah(async (req, res) => {

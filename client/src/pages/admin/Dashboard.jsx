@@ -290,7 +290,7 @@ function GalleryModeration({ onChange }) {
   const [mediaTab, setMediaTab] = useState('photos'); // 'photos' | 'videos'
   const [photoItems, setPhotoItems] = useState(null);
   const [videoItems, setVideoItems] = useState(null);
-  const [statusFilter, setStatusFilter] = useState('pending');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [photoPendingCount, setPhotoPendingCount] = useState(0);
   const [videoPendingCount, setVideoPendingCount] = useState(0);
 

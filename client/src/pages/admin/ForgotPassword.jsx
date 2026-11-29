@@ -8,20 +8,23 @@ export default function AdminForgotPassword() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
+  const [denied, setDenied] = useState(false);
   const notice = useMemo(() => {
-    if (error) return { kind: 'error', text: error };
-    if (done) return { kind: 'ok', text: 'If that email belongs to an admin account, a reset link is on its way. It works once and expires in 30 minutes. Check your spam folder too.' };
+    if (error) return { kind: 'error', title: denied ? 'Access denied' : undefined, text: error };
+    if (done) return { kind: 'ok', title: 'Check your email', text: 'A reset link is on its way. It works once and expires in 30 minutes. Check your spam folder too.' };
     return null;
-  }, [error, done]);
+  }, [error, done, denied]);
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setError('');
+    setDenied(false);
     try {
       await api('/auth/forgot-password', { method: 'POST', body: { email } });
       setDone(true);
     } catch (err) {
+      setDenied(err.status === 403);
       setError(err.message || 'Something went wrong. Please try again.');
     } finally {
       setBusy(false);
