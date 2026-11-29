@@ -9,6 +9,7 @@ import {
   deleteFromCloudinary,
   computeHash,
   getUploadSignature,
+  getUploadLimits,
 } from '../middleware/upload.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { photoUploadInput } from '../utils/validate.js';
@@ -30,6 +31,9 @@ const likeLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
 });
+
+// Public: the real upload limits, so the website never promises more than the server accepts
+router.get('/upload-limits', (_req, res) => res.json(getUploadLimits()));
 
 // 0. Public: Signed upload parameters for Cloudinary direct upload (bypasses Vercel 4.5 MB limit)
 router.get('/upload-signature', uploadLimiter, (req, res) => {

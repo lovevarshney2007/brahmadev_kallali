@@ -62,8 +62,8 @@ export default function SocialFloatingBar() {
   const phone = settings?.contact?.phone || '9503131031';
   const whatsappMsg = encodeURIComponent(
     isMr
-      ? 'जय ब्रह्मदेव! मला श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी विषयी माहिती हवी आहे.'
-      : 'Jai Brahmadev! I would like to enquire about Shri Kshetra Brahmadev Devasthan, Kallali.'
+      ? 'जय ब्रह्मदेव! मला श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी) विषयी माहिती हवी आहे.'
+      : 'Jai Brahmadev! I would like to enquire about Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali).'
   );
 
   const socialLinks = {

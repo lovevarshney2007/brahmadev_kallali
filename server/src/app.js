@@ -7,6 +7,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
+import compression from 'compression';
 import { env } from './config/env.js';
 import { ensureDB } from './config/db.js';
 import publicRoutes from './routes/public.js';
@@ -50,9 +51,17 @@ export function createApp() {
   const allowedOrigins = [
     env.clientUrl,
     'http://localhost:5173',
+    'http://localhost:5174',
     'https://shribrahmadevadevasthan.org',
     'https://www.shribrahmadevadevasthan.org',
+    'https://shribrahmadevdevasthan.org',
+    'https://www.shribrahmadevdevasthan.org',
+    // Vercel preview deployments for frontend
     /^https:\/\/brahmadev-kallali(?:-[a-z0-9-]+)?\.vercel\.app$/,
+    // Vercel production domain for frontend (will be configured after deploy)
+    /^https:\/\/shribrahmadevadevasthan(?:-[a-z0-9-]+)?\.vercel\.app$/,
+    // Backend Vercel domains (for same-origin API calls)
+    /^https:\/\/brahmadev-kallali-api(?:-[a-z0-9-]+)?\.vercel\.app$/,
     ...env.clientOrigins,
   ].filter(Boolean);
 
@@ -68,6 +77,8 @@ export function createApp() {
     credentials: true,
   }));
   app.use(morgan(env.isProd ? 'combined' : 'dev'));
+  // Compression middleware - reduces response size by 70-80%
+  app.use(compression());
 
   // Razorpay webhook needs the raw body, so it goes before express.json().
   app.post('/api/payments/webhook', ...webhookHandler);
@@ -137,9 +148,9 @@ export function createApp() {
     // 3. Multer errors (e.g. LIMIT_FILE_SIZE)
     if (err.name === 'MulterError' || err.code === 'LIMIT_FILE_SIZE') {
       const msg = err.code === 'LIMIT_FILE_SIZE'
-        ? 'File size exceeds allowable limit.'
+        ? 'This file is too large to upload. Please choose a smaller file.'
         : err.message || 'File upload error.';
-      return res.status(400).json({ error: msg });
+      return res.status(err.code === 'LIMIT_FILE_SIZE' ? 413 : 400).json({ error: msg });
     }
 
     // 4. Multer file-filter errors

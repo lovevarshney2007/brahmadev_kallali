@@ -14,6 +14,8 @@ export const env = {
   mongoUri: process.env.MONGODB_URI,
   jwtSecret: process.env.JWT_SECRET,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  // Public website address used inside emails (password reset links). Never localhost by default.
+  siteUrl: process.env.SITE_URL || 'https://www.shribrahmadevdevasthan.org',
   clientOrigins: (process.env.CLIENT_ORIGINS || '')
     .split(',')
     .map((s) => s.trim())

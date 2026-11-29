@@ -8,9 +8,12 @@ import {
   uploadVideoBuffer,
   deleteFromCloudinary,
   computeHash,
+  verifyCloudinaryVideoSize,
+  VIDEO_MAX_MB,
 } from '../middleware/upload.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { videoUploadInput } from '../utils/validate.js';
+import { env } from '../config/env.js';
 
 const router = Router();
 
@@ -84,8 +87,26 @@ router.post(
       publicId = String(req.body.publicId || '').trim();
 
       // Validate videoUrl comes from Cloudinary or trusted CDN
-      if (!/^https?:\/\/res\.cloudinary\.com\//.test(videoUrl)) {
+      const cloudPrefix = env.cloudinary.cloudName
+        ? `https://res.cloudinary.com/${env.cloudinary.cloudName}/`
+        : 'https://res.cloudinary.com/';
+      if (!videoUrl.startsWith(cloudPrefix)) {
         return res.status(400).json({ error: 'Invalid video URL source. Must be a secure Cloudinary URL.' });
+      }
+
+      // The browser uploaded straight to Cloudinary, so check the real size there.
+      if (publicId) {
+        let size;
+        try {
+          size = await verifyCloudinaryVideoSize(publicId);
+        } catch (err) {
+          console.error('Could not verify video size:', err.message);
+          return res.status(400).json({ error: 'We could not verify this video upload. Please try again.' });
+        }
+        if (!size.ok) {
+          await deleteFromCloudinary(publicId, 'video');
+          return res.status(413).json({ error: `This video is too large. Please upload a video smaller than ${VIDEO_MAX_MB} MB.` });
+        }
       }
 
       // Check if publicId already exists (duplicate check)

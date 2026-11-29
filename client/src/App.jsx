@@ -1,10 +1,14 @@
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { SiteProvider } from './SiteContext.jsx';
 import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
 import QuickActionBadges from './components/QuickActionBadges.jsx';
+import ScrollProgress from './components/ScrollProgress.jsx';
+import { NoticeProvider } from './components/NoticeProvider.jsx';
+import IntroSplash from './components/IntroSplash.jsx';
+import ClickSpark from './components/ClickSpark.jsx';
 import SocialFloatingBar from './components/SocialFloatingBar.jsx';
 import FloatingDiya from './components/FloatingDiya.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
@@ -18,6 +22,8 @@ const Yatra = lazy(() => import('./pages/Yatra.jsx'));
 const News = lazy(() => import('./pages/News.jsx'));
 const Committee = lazy(() => import('./pages/Committee.jsx'));
 const AdminLogin = lazy(() => import('./pages/admin/Login.jsx'));
+const AdminForgotPassword = lazy(() => import('./pages/admin/ForgotPassword.jsx'));
+const AdminResetPassword = lazy(() => import('./pages/admin/ResetPassword.jsx'));
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
 const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
@@ -26,6 +32,72 @@ function PageLoader() {
     <div className="page-loader" role="status" aria-label="Loading page content">
       <div className="loader-spinner" />
       <span className="small muted">Loading…</span>
+    </div>
+  );
+}
+
+// Page Transition Overlay Component - "The Golden Bloom"
+function PageTransition() {
+  const location = useLocation();
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [bloomState, setBloomState] = useState('idle'); // idle | expanding | contracting
+
+  useEffect(() => {
+    // Skip transition on initial load
+    if (window.__initialLoad) {
+      window.__initialLoad = false;
+      return;
+    }
+
+    // Respect reduced motion preference
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      return;
+    }
+
+    // Phase 1: Bloom expands from center (golden radial scale)
+    setBloomState('expanding');
+    setIsTransitioning(true);
+
+    // Phase 2: Hold at max, then contract (reverse bloom)
+    const expandTimer = setTimeout(() => {
+      setBloomState('contracting');
+
+      // Phase 3: Clean up after contraction
+      const contractTimer = setTimeout(() => {
+        setBloomState('idle');
+        setIsTransitioning(false);
+      }, 500);
+
+      return () => clearTimeout(contractTimer);
+    }, 500); // Expand duration
+
+    return () => {
+      clearTimeout(expandTimer);
+    };
+  }, [location.pathname]);
+
+  // Only render when transitioning
+  if (bloomState === 'idle') return null;
+
+  const isExpanding = bloomState === 'expanding';
+
+  return (
+    <div
+      className={`golden-bloom ${isExpanding ? 'expanding' : 'contracting'}`}
+      aria-hidden="true"
+      role="presentation"
+    >
+      <div className="bloom-core" />
+      <div className="bloom-ring ring-1" />
+      <div className="bloom-ring ring-2" />
+      <div className="bloom-ring ring-3" />
+      <div className="bloom-ring ring-4" />
+      <div className="bloom-particles" aria-hidden="true">
+        {[...Array(12)].map((_, i) => (
+          <span key={i} className="bloom-particle" style={{ '--i': i }} />
+        ))}
+      </div>
     </div>
   );
 }
@@ -204,10 +276,17 @@ export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
 
+  // Set flag for initial load
+  if (typeof window !== 'undefined' && !window.__initialLoad) {
+    window.__initialLoad = true;
+  }
+
   return (
     <SiteProvider>
+      <NoticeProvider>
       <ScrollManager />
       <Header />
+      <PageTransition />
       <main>
         <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
@@ -227,6 +306,8 @@ export default function App() {
               <Route path="/committee" element={<Committee />} />
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin/forgot-password" element={<AdminForgotPassword />} />
+              <Route path="/admin/reset-password" element={<AdminResetPassword />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
@@ -235,8 +316,12 @@ export default function App() {
       <Footer />
       {!isAdmin && <QuickActionBadges />}
       {!isAdmin && <SocialFloatingBar />}
+      <ScrollProgress />
+      {!isAdmin && <IntroSplash />}
+      {!isAdmin && <ClickSpark />}
       <ScrollToTop />
       {!isAdmin && <FloatingDiya />}
+      </NoticeProvider>
     </SiteProvider>
   );
 }

@@ -1,3 +1,5 @@
+import { useNotice } from '../components/NoticeProvider.jsx';
+import { fitImageToLimit } from '../utils/image.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSite } from '../SiteContext.jsx';
@@ -88,6 +90,19 @@ export default function Gallery() {
   const [form, setForm] = useState({ caption: '', uploaderName: '', uploaderPhone: '', event: 'General' });
   const [uploadSuccessData, setUploadSuccessData] = useState(null);
   const [uploadError, setUploadError] = useState('');
+  const { notify } = useNotice();
+  // Real limits from the server (conservative defaults until it answers)
+  const [limits, setLimits] = useState({ photoMaxMB: 10, photoTargetMB: 3.5, videoMaxMB: 4, directVideoUpload: false });
+  // Photos up to photoMaxMB are accepted; bigger-than-target ones are shrunk in the browser before upload.
+
+  useEffect(() => {
+    api('/gallery/upload-limits').then(setLimits).catch(() => {});
+  }, []);
+
+  // Upload problems appear as a pop-up, not an inline banner
+  useEffect(() => {
+    if (uploadError) notify({ kind: 'error', message: uploadError, onClose: () => setUploadError('') });
+  }, [uploadError, notify]);
 
   // Track fingerprints of files submitted this session to prevent exact same re-upload
   const submittedFingerprints = useRef(new Set());
@@ -157,8 +172,8 @@ export default function Gallery() {
   useEffect(() => { fetchVideos(1); setVideoPage(1); }, [videoEvent]);
 
   // ── File selection / drag-drop ───────────────────────────────
-  function handleFileChange(e) {
-    const f = e.target.files?.[0];
+  async function handleFileChange(e) {
+    let f = e.target.files?.[0];
     if (!f) return;
     setUploadError('');
 
@@ -167,8 +182,16 @@ export default function Gallery() {
         setUploadError(isMr ? 'कृपया योग्य फोटो फाईल निवडा (JPEG, PNG, WebP).' : 'Please select a valid image file (JPEG, PNG, WebP).');
         return;
       }
-      if (f.size > 5 * 1024 * 1024) {
-        setUploadError(isMr ? 'फोटोचा आकार ५ MB पेक्षा लहान असावा.' : 'Image must be smaller than 5 MB.');
+      if (f.size > limits.photoMaxMB * 1024 * 1024) {
+        setUploadError(isMr ? `फोटोचा आकार ${limits.photoMaxMB} MB पेक्षा लहान असावा.` : `Photo must be smaller than ${limits.photoMaxMB} MB.`);
+        return;
+      }
+      try {
+        f = await fitImageToLimit(f, limits.photoTargetMB * 1024 * 1024);
+      } catch (err) {
+        setUploadError(err.message === 'TOO_BIG'
+          ? (isMr ? 'हा फोटो खूप मोठा आहे. कृपया लहान फोटो निवडा.' : 'This photo is too large even after resizing. Please choose a smaller one.')
+          : (isMr ? 'हा फोटो उघडता आला नाही. कृपया JPEG, PNG किंवा WebP निवडा.' : 'This photo could not be read. Please choose a JPEG, PNG or WebP image.'));
         return;
       }
     } else {
@@ -176,8 +199,10 @@ export default function Gallery() {
         setUploadError(isMr ? 'कृपया योग्य व्हिडिओ फाईल निवडा (MP4, MOV, WebM).' : 'Please select a valid video file (MP4, MOV, WebM).');
         return;
       }
-      if (f.size > 100 * 1024 * 1024) {
-        setUploadError(isMr ? 'व्हिडिओचा आकार १०० MB पेक्षा लहान असावा.' : 'Video must be smaller than 100 MB.');
+      if (f.size > limits.videoMaxMB * 1024 * 1024) {
+        setUploadError(isMr
+          ? `व्हिडिओचा आकार ${limits.videoMaxMB} MB पेक्षा लहान असावा. (आपला व्हिडिओ ${(f.size / 1048576).toFixed(1)} MB आहे.)`
+          : `Video must be smaller than ${limits.videoMaxMB} MB. Yours is ${(f.size / 1048576).toFixed(1)} MB.`);
         return;
       }
     }
@@ -416,7 +441,7 @@ export default function Gallery() {
             <div className="gal-filter-bar">
               <label htmlFor="evtFilter" className="sr-only">Filter by event</label>
               <select id="evtFilter" value={selectedEvent} onChange={(e) => setSelectedEvent(e.target.value)} className="event-select">
-                {allEvents.map((evt) => <option key={evt} value={evt}>{evt}</option>)}
+                {allEvents.map((evt) => <option key={evt} value={evt}>{evt === 'All' ? (isMr ? 'सर्व' : 'All') : evt}</option>)}
               </select>
               {selectedEvent !== 'All' && (
                 <button className="btn small" onClick={() => setSelectedEvent('All')}>
@@ -503,7 +528,7 @@ export default function Gallery() {
             <div className="gal-filter-bar">
               <label htmlFor="vidEvtFilter" className="sr-only">Filter by event</label>
               <select id="vidEvtFilter" value={videoEvent} onChange={(e) => setVideoEvent(e.target.value)} className="event-select">
-                {allEvents.map((evt) => <option key={evt} value={evt}>{evt}</option>)}
+                {allEvents.map((evt) => <option key={evt} value={evt}>{evt === 'All' ? (isMr ? 'सर्व' : 'All') : evt}</option>)}
               </select>
               {videoEvent !== 'All' && (
                 <button className="btn small" onClick={() => setVideoEvent('All')}>
@@ -757,15 +782,9 @@ export default function Gallery() {
                   </div>
 
                   {/* In-page Error Banner */}
-                  {uploadError && (
-                    <div className="upload-error-banner" role="alert">
-                      <span>⚠️</span>
-                      <span>{uploadError}</span>
-                    </div>
-                  )}
 
                   {/* Form Inputs */}
-                  <form onSubmit={handleUpload} className="gal-fields" style={{ padding: 0, border: 'none', background: 'none' }}>
+                  <form noValidate onSubmit={handleUpload} className="gal-fields" style={{ padding: 0, border: 'none', background: 'none' }}>
                     <div className="field">
                       <label htmlFor="uploaderName">
                         {isMr ? 'आपले नाव' : 'Your Name'} <span style={{ color: 'var(--danger)' }}>*</span>
@@ -807,7 +826,7 @@ export default function Gallery() {
                         onChange={(e) => setForm({ ...form, event: e.target.value })}
                       >
                         {allEvents.filter((e) => e !== 'All').map((evt) => (
-                          <option key={evt} value={evt}>{evt}</option>
+                          <option key={evt} value={evt}>{evt === 'All' ? (isMr ? 'सर्व' : 'All') : evt}</option>
                         ))}
                       </select>
                     </div>
@@ -943,18 +962,14 @@ export default function Gallery() {
                         )}
                       </div>
                       <p className="small muted" style={{ marginTop: '.65rem' }}>
-                        {uploadType === 'photo' ? 'Max 5 MB · JPEG, PNG, WebP' : 'Max 100 MB · MP4, MOV, WebM'}
+                        {uploadType === 'photo'
+                          ? (isMr ? `${limits.photoMaxMB} MB पर्यंत · मोठे फोटो आपोआप लहान केले जातात · JPEG, PNG, WebP` : `Up to ${limits.photoMaxMB} MB · large photos are resized automatically · JPEG, PNG, WebP`)
+                          : (isMr ? `कमाल ${limits.videoMaxMB} MB · MP4, MOV, WebM` : `Max ${limits.videoMaxMB} MB · MP4, MOV, WebM`)}
                       </p>
                     </div>
                   </div>
 
                   {/* In-page Error Banner if any */}
-                  {uploadError && (
-                    <div className="upload-error-banner" role="alert">
-                      <span>⚠️</span>
-                      <span>{uploadError}</span>
-                    </div>
-                  )}
                 </div>
 
                 {/* Right: Info panel */}
@@ -987,20 +1002,21 @@ export default function Gallery() {
 
       {/* ── PHOTO LIGHTBOX ─────────────────────────────────── */}
       {lightboxOpen && currentPhoto && (
-        <div className="lightbox" onClick={() => setLightboxOpen(false)} role="dialog" aria-modal="true" aria-label="Photo view">
-          <button className="lightbox-close" onClick={() => setLightboxOpen(false)} aria-label="Close">✕</button>
-          <button className="lightbox-nav prev" onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i - 1 + photos.items.length) % photos.items.length); }} aria-label="Previous">‹</button>
-          <button className="lightbox-nav next" onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i + 1) % photos.items.length); }} aria-label="Next">›</button>
+        <div className="lightbox" onClick={() => setLightboxOpen(false)} role="dialog" aria-modal="true" aria-label={isMr ? 'छायाचित्र पहा' : 'View photo'}>
+          <button className="lightbox-close" onClick={() => setLightboxOpen(false)} aria-label={isMr ? 'बंद करा' : 'Close'}>✕</button>
+          <button className="lightbox-nav prev" onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i - 1 + photos.items.length) % photos.items.length); }} aria-label={isMr ? 'मागील छायाचित्र' : 'Previous photo'}>‹</button>
+          <button className="lightbox-nav next" onClick={(e) => { e.stopPropagation(); setLightboxIndex((i) => (i + 1) % photos.items.length); }} aria-label={isMr ? 'पुढील छायाचित्र' : 'Next photo'}>›</button>
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
-            <img src={currentPhoto.imageUrl} alt={currentPhoto.caption || `Photo by ${currentPhoto.uploaderName}`} />
+            <img key={currentPhoto.id} className="lightbox-media" src={currentPhoto.imageUrl} alt={currentPhoto.caption || `Photo by ${currentPhoto.uploaderName}`} />
             <div className="lightbox-info">
-              <p>{currentPhoto.caption || <span className="muted">No caption</span>}</p>
+              <span className="lightbox-count" aria-live="polite">{lightboxIndex + 1} / {photos.items.length}</span>
+              <p>{currentPhoto.caption || <span className="muted">{isMr ? 'वर्णन नाही' : 'No caption'}</span>}</p>
               <div className="lightbox-meta">
                 <span>🙏 {currentPhoto.uploaderName}</span>
                 {currentPhoto.event !== 'General' && <span className="event-tag">{currentPhoto.event}</span>}
                 <span className="muted">{fmtDate(currentPhoto.createdAt)}</span>
               </div>
-              <button className="like-btn" style={{ marginTop: '.5rem', fontSize: '1.1rem' }} onClick={() => likePhoto(currentPhoto.id, lightboxIndex)}>♡ {currentPhoto.likes} likes</button>
+              <button className="like-btn" style={{ marginTop: '.5rem', fontSize: '1.1rem' }} onClick={() => likePhoto(currentPhoto.id, lightboxIndex)} aria-label={isMr ? 'आवडले' : 'Like photo'}>♡ {currentPhoto.likes} {isMr ? 'आवडले' : 'likes'}</button>
             </div>
           </div>
         </div>
@@ -1008,20 +1024,21 @@ export default function Gallery() {
 
       {/* ── VIDEO LIGHTBOX ─────────────────────────────────── */}
       {videoLightboxOpen && currentVideo && (
-        <div className="lightbox" onClick={() => setVideoLightboxOpen(false)} role="dialog" aria-modal="true" aria-label="Video view">
-          <button className="lightbox-close" onClick={() => setVideoLightboxOpen(false)} aria-label="Close">✕</button>
-          <button className="lightbox-nav prev" onClick={(e) => { e.stopPropagation(); setVideoLightboxIndex((i) => (i - 1 + videos.items.length) % videos.items.length); }} aria-label="Previous">‹</button>
-          <button className="lightbox-nav next" onClick={(e) => { e.stopPropagation(); setVideoLightboxIndex((i) => (i + 1) % videos.items.length); }} aria-label="Next">›</button>
+        <div className="lightbox" onClick={() => setVideoLightboxOpen(false)} role="dialog" aria-modal="true" aria-label={isMr ? 'व्हिडिओ पहा' : 'View video'}>
+          <button className="lightbox-close" onClick={() => setVideoLightboxOpen(false)} aria-label={isMr ? 'बंद करा' : 'Close'}>✕</button>
+          <button className="lightbox-nav prev" onClick={(e) => { e.stopPropagation(); setVideoLightboxIndex((i) => (i - 1 + videos.items.length) % videos.items.length); }} aria-label={isMr ? 'मागील व्हिडिओ' : 'Previous video'}>‹</button>
+          <button className="lightbox-nav next" onClick={(e) => { e.stopPropagation(); setVideoLightboxIndex((i) => (i + 1) % videos.items.length); }} aria-label={isMr ? 'पुढील व्हिडिओ' : 'Next video'}>›</button>
           <div className="lightbox-content lightbox-video-content" onClick={(e) => e.stopPropagation()}>
-            <video src={currentVideo.videoUrl} controls autoPlay className="lightbox-video" />
+            <video key={currentVideo.id} src={currentVideo.videoUrl} controls autoPlay playsInline className="lightbox-video lightbox-media" />
             <div className="lightbox-info">
-              <p>{currentVideo.caption || <span className="muted">No caption</span>}</p>
+              <span className="lightbox-count" aria-live="polite">{videoLightboxIndex + 1} / {videos.items.length}</span>
+              <p>{currentVideo.caption || <span className="muted">{isMr ? 'वर्णन नाही' : 'No caption'}</span>}</p>
               <div className="lightbox-meta">
                 <span>🙏 {currentVideo.uploaderName}</span>
                 {currentVideo.event !== 'General' && <span className="event-tag">{currentVideo.event}</span>}
                 <span className="muted">{fmtDate(currentVideo.createdAt)}</span>
               </div>
-              <button className="like-btn" style={{ marginTop: '.5rem', fontSize: '1.1rem' }} onClick={() => likeVideo(currentVideo.id, videoLightboxIndex)}>♡ {currentVideo.likes} likes</button>
+              <button className="like-btn" style={{ marginTop: '.5rem', fontSize: '1.1rem' }} onClick={() => likeVideo(currentVideo.id, videoLightboxIndex)} aria-label={isMr ? 'आवडले' : 'Like video'}>♡ {currentVideo.likes} {isMr ? 'आवडले' : 'likes'}</button>
             </div>
           </div>
         </div>

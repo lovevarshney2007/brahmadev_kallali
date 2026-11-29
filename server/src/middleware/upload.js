@@ -19,6 +19,37 @@ export function computeHash(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
+// --- UPLOAD LIMITS (single source of truth; the website shows and enforces exactly these) ---
+const MB = 1024 * 1024;
+export const PHOTO_MAX_MB = 10;
+export const VIDEO_MAX_MB = 15;
+export const VIDEO_MAX_BYTES = VIDEO_MAX_MB * MB;
+// Without Cloudinary videos pass through this server and are stored in the database, so the cap is small.
+const VIDEO_NO_CLOUD_MAX_MB = 4;
+// Vercel rejects request bodies over ~4.5 MB, so on Vercel the browser shrinks photos to fit under it.
+const ON_VERCEL = Boolean(process.env.VERCEL);
+export const PHOTO_TARGET_MB = ON_VERCEL ? 3.5 : 9;
+
+export function getUploadLimits() {
+  return {
+    photoMaxMB: PHOTO_MAX_MB,
+    photoTargetMB: PHOTO_TARGET_MB,
+    // Without Cloudinary, videos must pass through this server (and be stored in the database), so keep them small.
+    videoMaxMB: cloudinaryEnabled ? VIDEO_MAX_MB : VIDEO_NO_CLOUD_MAX_MB,
+    directVideoUpload: cloudinaryEnabled,
+  };
+}
+
+/**
+ * Direct-to-Cloudinary videos never pass through this server, so the browser cannot be trusted
+ * about their size. Ask Cloudinary for the real size; returns { ok, bytes }.
+ */
+export async function verifyCloudinaryVideoSize(publicId) {
+  if (!cloudinaryEnabled || !publicId) return { ok: true, bytes: 0 };
+  const info = await cloudinary.api.resource(publicId, { resource_type: 'video' });
+  return { ok: info.bytes <= VIDEO_MAX_BYTES, bytes: info.bytes };
+}
+
 // --- IMAGE UPLOAD (10 MB max) ---
 
 export const uploadMiddleware = multer({
@@ -31,7 +62,7 @@ export const uploadMiddleware = multer({
       cb(new Error('Only JPEG, PNG, WEBP and GIF image files are allowed.'));
     }
   },
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
+  limits: { fileSize: PHOTO_MAX_MB * MB },
 });
 
 /**
@@ -69,7 +100,7 @@ export async function uploadBuffer(buffer, mimetype) {
   });
 }
 
-// --- VIDEO UPLOAD (4 MB max fallback for direct server uploads) ---
+// --- VIDEO UPLOAD (small fallback for direct server uploads) ---
 
 export const uploadVideoMiddleware = multer({
   storage: multer.memoryStorage(),
@@ -84,7 +115,7 @@ export const uploadVideoMiddleware = multer({
       cb(new Error('Only MP4, MOV, WebM, AVI, MPEG and 3GP video files are allowed.'));
     }
   },
-  limits: { fileSize: 4 * 1024 * 1024 }, // 4 MB (safe under Vercel's 4.5 MB serverless payload limit)
+  limits: { fileSize: (cloudinaryEnabled ? VIDEO_MAX_MB : VIDEO_NO_CLOUD_MAX_MB) * MB },
 });
 
 /**

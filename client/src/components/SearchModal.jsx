@@ -6,6 +6,7 @@ import { useSite } from '../SiteContext.jsx';
  * SearchModal:
  * Fast, keyboard-accessible instant search across the entire Devasthan portal.
  * Supports Marathi & English searches for rituals, pages, yatra, committee, and ledger.
+ * Includes focus trap for accessibility.
  */
 export default function SearchModal({ isOpen, onClose }) {
   const { lang, settings } = useSite();
@@ -14,6 +15,9 @@ export default function SearchModal({ isOpen, onClose }) {
   const inputRef = useRef(null);
   const navigate = useNavigate();
   const isMr = lang === 'mr';
+  const focusableElementsRef = useRef([]);
+  const firstFocusableRef = useRef(null);
+  const lastFocusableRef = useRef(null);
 
   // Comprehensive index of searchable items
   const searchIndex = [
@@ -50,7 +54,7 @@ export default function SearchModal({ isOpen, onClose }) {
       keywords: ['photo', 'video', 'gallery', 'darshan', 'photos', 'फोटो', 'व्हिडिओ', 'गॅलरी', 'छायाचित्रे'],
     },
     {
-      title: isMr ? 'कल्लाळी येथे कसे पोहोचावे (नकाशा व मार्ग)' : 'Plan Your Visit & Route Map',
+      title: isMr ? 'कल्लाळी (कल्हाळी) येथे कसे पोहोचावे (नकाशा व मार्ग)' : 'Plan Your Visit & Route Map',
       desc: isMr ? 'कंधार, मुखेड व नांदेड येथून रस्ता, रेल्वे व विमान प्रवास' : 'Road, Rail & Air travel guide from Kandhar, Mukhed & Nanded',
       category: isMr ? 'दर्शन नियोजन' : 'Visit',
       path: '/#visit',
@@ -75,7 +79,7 @@ export default function SearchModal({ isOpen, onClose }) {
     },
     {
       title: isMr ? 'देवस्थानचा इतिहास व पावन वारसा' : 'Temple History & Spiritual Heritage',
-      desc: isMr ? 'कल्लाळी देवस्थानची स्थापना, माहात्म्य व ऐतिहासिक माहिती' : 'Origin of the temple, divine glory and historical heritage',
+      desc: isMr ? 'कल्लाळी (कल्हाळी) देवस्थानची स्थापना, माहात्म्य व ऐतिहासिक माहिती' : 'Origin of the temple, divine glory and historical heritage',
       category: isMr ? 'इतिहास' : 'History',
       path: '/#history',
       icon: '🏛️',
@@ -156,6 +160,50 @@ export default function SearchModal({ isOpen, onClose }) {
     return () => {
       document.body.style.overflow = '';
     };
+  }, [isOpen]);
+
+  // Focus trap for accessibility
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const modalCard = document.querySelector('.search-modal-card');
+    if (!modalCard) return;
+
+    const updateFocusableElements = () => {
+      const focusable = modalCard.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      focusableElementsRef.current = Array.from(focusable).filter(el =>
+        el.offsetWidth > 0 && el.offsetHeight > 0 && !el.disabled
+      );
+      firstFocusableRef.current = focusableElementsRef.current[0];
+      lastFocusableRef.current = focusableElementsRef.current[focusableElementsRef.current.length - 1];
+    };
+
+    const handleTab = (e) => {
+      if (e.key !== 'Tab') return;
+
+      updateFocusableElements();
+
+      if (e.shiftKey) {
+        if (document.activeElement === firstFocusableRef.current) {
+          e.preventDefault();
+          lastFocusableRef.current?.focus();
+        }
+      } else {
+        if (document.activeElement === lastFocusableRef.current) {
+          e.preventDefault();
+          firstFocusableRef.current?.focus();
+        }
+      }
+    };
+
+    updateFocusableElements();
+    // Focus the input initially
+    inputRef.current?.focus();
+
+    document.addEventListener('keydown', handleTab);
+    return () => document.removeEventListener('keydown', handleTab);
   }, [isOpen]);
 
   const handleSelect = (path) => {

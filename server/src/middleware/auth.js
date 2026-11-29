@@ -22,6 +22,10 @@ export async function requireAdmin(req, res, next) {
     const payload = jwt.verify(token, env.jwtSecret);
     const admin = await Admin.findById(payload.sub).select('-passwordHash');
     if (!admin) return res.status(401).json({ error: 'Please sign in.' });
+    // A password change/reset signs out every older session
+    if (admin.passwordChangedAt && Math.floor(admin.passwordChangedAt.getTime() / 1000) > payload.iat) {
+      return res.status(401).json({ error: 'Your password was changed. Please sign in again.' });
+    }
     req.admin = admin;
     next();
   } catch {

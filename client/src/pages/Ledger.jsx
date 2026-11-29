@@ -356,13 +356,7 @@ export default function Ledger() {
                     <span className="chip pending">{t.ledgerPage.statusProvisional}</span>
                   </td>
                   <td>
-                    <button
-                      type="button"
-                      className="btn small"
-                      onClick={() => alert(t.ledgerPage.pdfPendingNote)}
-                    >
-                      📄 {t.ledgerPage.downloadPdf}
-                    </button>
+                    <span className="chip pending">{isMr ? 'लवकरच' : 'Not yet published'}</span>
                   </td>
                 </tr>
                 <tr>

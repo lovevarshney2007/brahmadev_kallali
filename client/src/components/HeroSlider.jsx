@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
  * Supports infinite looping, auto-slide, manual controls, keyboard navigation, and touch swipe.
  * Slide counter removed per user request.
  * Includes dedicated Live Darshan YouTube badge.
+ * Supports cross-fade transition mode.
  */
 export default function HeroSlider({
   slides = [],
@@ -13,11 +14,12 @@ export default function HeroSlider({
   showArrows = true,
   showDots = true,
   pauseOnHover = true,
+  crossFade = false,
 }) {
   const validSlides = slides.filter((s) => s.image && s.image.trim());
   const slideCount = validSlides.length;
 
-  // For infinite looping, create clones: [last, ...slides, first]
+  // For infinite looping with slide transition, create clones: [last, ...slides, first]
   const extendedSlides =
     slideCount > 1
       ? [validSlides[slideCount - 1], ...validSlides, validSlides[0]]
@@ -28,6 +30,10 @@ export default function HeroSlider({
   const [transitionEnabled, setTransitionEnabled] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
+
+  // Cross-fade state
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
+  const [exitingSlideIndex, setExitingSlideIndex] = useState(-1);
 
   const isAnimatingRef = useRef(false);
   const autoPlayTimerRef = useRef(null);
@@ -40,7 +46,11 @@ export default function HeroSlider({
     isAnimatingRef.current = false;
     setTransitionEnabled(false);
     setCurrentIndex(slideCount > 1 ? 1 : 0);
-  }, [slideCount]);
+    if (crossFade) {
+      setActiveSlideIndex(0);
+      setExitingSlideIndex(-1);
+    }
+  }, [slideCount, crossFade]);
 
   // Active dot index mapped back to original slide array (0 to slideCount - 1)
   const activeDotIndex =
@@ -52,35 +62,76 @@ export default function HeroSlider({
       ? 0
       : currentIndex - 1;
 
-  // Slide to next (infinite forward)
+  // Cross-fade: slide to next
   const nextSlide = useCallback(() => {
     if (slideCount <= 1 || isAnimatingRef.current) return;
     isAnimatingRef.current = true;
-    setTransitionEnabled(true);
-    setCurrentIndex((prev) => prev + 1);
-  }, [slideCount]);
 
-  // Slide to previous (infinite backward)
+    if (crossFade) {
+      // Cross-fade transition
+      setExitingSlideIndex(activeSlideIndex);
+      setActiveSlideIndex((prev) => (prev + 1) % slideCount);
+      // Clear exiting after transition
+      setTimeout(() => {
+        setExitingSlideIndex(-1);
+        isAnimatingRef.current = false;
+      }, 700);
+    } else {
+      // Standard slide transition
+      setTransitionEnabled(true);
+      setCurrentIndex((prev) => prev + 1);
+    }
+  }, [slideCount, crossFade, activeSlideIndex]);
+
+  // Cross-fade: slide to previous
   const prevSlide = useCallback(() => {
     if (slideCount <= 1 || isAnimatingRef.current) return;
     isAnimatingRef.current = true;
-    setTransitionEnabled(true);
-    setCurrentIndex((prev) => prev - 1);
-  }, [slideCount]);
 
-  // Jump to specific slide from dots
+    if (crossFade) {
+      // Cross-fade transition
+      setExitingSlideIndex(activeSlideIndex);
+      setActiveSlideIndex((prev) => (prev - 1 + slideCount) % slideCount);
+      // Clear exiting after transition
+      setTimeout(() => {
+        setExitingSlideIndex(-1);
+        isAnimatingRef.current = false;
+      }, 700);
+    } else {
+      // Standard slide transition
+      setTransitionEnabled(true);
+      setCurrentIndex((prev) => prev - 1);
+    }
+  }, [slideCount, crossFade, activeSlideIndex]);
+
+  // Cross-fade: jump to specific slide from dots
   const goToSlide = useCallback(
     (index) => {
       if (slideCount <= 1 || isAnimatingRef.current) return;
       isAnimatingRef.current = true;
-      setTransitionEnabled(true);
-      setCurrentIndex(index + 1);
+
+      if (crossFade) {
+        if (index === activeSlideIndex) {
+          isAnimatingRef.current = false;
+          return;
+        }
+        setExitingSlideIndex(activeSlideIndex);
+        setActiveSlideIndex(index);
+        setTimeout(() => {
+          setExitingSlideIndex(-1);
+          isAnimatingRef.current = false;
+        }, 700);
+      } else {
+        setTransitionEnabled(true);
+        setCurrentIndex(index + 1);
+      }
     },
-    [slideCount]
+    [slideCount, crossFade, activeSlideIndex]
   );
 
-  // Handle transition end for seamless infinite wrap
+  // Handle transition end for seamless infinite wrap (standard slide mode only)
   const handleTransitionEnd = useCallback(() => {
+    if (crossFade) return;
     isAnimatingRef.current = false;
     if (slideCount <= 1) return;
 
@@ -94,10 +145,11 @@ export default function HeroSlider({
       setTransitionEnabled(false);
       setCurrentIndex(extendedSlides.length - 2);
     }
-  }, [slideCount, extendedSlides.length]);
+  }, [slideCount, extendedSlides.length, crossFade]);
 
-  // Re-enable transition on the next frame after silent jump
+  // Re-enable transition on the next frame after silent jump (standard slide mode only)
   useEffect(() => {
+    if (crossFade) return;
     if (!transitionEnabled) {
       const raf = requestAnimationFrame(() => {
         requestAnimationFrame(() => {
@@ -106,7 +158,7 @@ export default function HeroSlider({
       });
       return () => cancelAnimationFrame(raf);
     }
-  }, [transitionEnabled]);
+  }, [transitionEnabled, crossFade]);
 
   // Autoplay management
   useEffect(() => {
@@ -175,6 +227,101 @@ export default function HeroSlider({
             </div>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  if (crossFade) {
+    return (
+      <div
+        ref={sliderRef}
+        className="hero-slider"
+        role="region"
+        aria-label="Temple photo gallery"
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onMouseEnter={() => pauseOnHover && setIsPaused(true)}
+        onMouseLeave={() => pauseOnHover && setIsPaused(false)}
+        tabIndex="0"
+      >
+        <div className="hero-slider-slider-wrapper">
+          {/* ── Cross-Fade Track ── */}
+          <div
+            className="hero-slider-track cross-fade"
+            role="group"
+            aria-roledescription="slide"
+            aria-label="Temple photo gallery slides"
+          >
+            {validSlides.map((slide, index) => (
+              <div
+                key={index}
+                className={`hero-slider-slide${index === activeSlideIndex ? ' is-active' : ''}${index === exitingSlideIndex ? ' is-exiting' : ''}`}
+                style={{
+                  flex: '0 0 100%',
+                  minWidth: '100%',
+                  width: '100%',
+                }}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`Slide ${index + 1} of ${slideCount}`}
+              >
+                <img
+                  src={slide.image}
+                  alt={slide.alt || `Temple view ${index + 1}`}
+                  loading={index === activeSlideIndex ? 'eager' : 'lazy'}
+                  className="hero-slider-image"
+                  decoding="async"
+                />
+                {(slide.caption || slide.title) && (
+                  <div className="hero-slider-caption">
+                    {slide.title && <h3 className="hero-slider-title">{slide.title}</h3>}
+                    {slide.caption && <p className="hero-slider-desc">{slide.caption}</p>}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Navigation Arrows ── */}
+        {showArrows && slideCount > 1 && (
+          <>
+            <button
+              type="button"
+              className="hero-slider-arrow hero-slider-prev"
+              onClick={prevSlide}
+              aria-label="Previous slide"
+            >
+              ‹
+            </button>
+            <button
+              type="button"
+              className="hero-slider-arrow hero-slider-next"
+              onClick={nextSlide}
+              aria-label="Next slide"
+            >
+              ›
+            </button>
+          </>
+        )}
+
+        {/* ── Dot Indicators (Slide counter removed per request) ── */}
+        {showDots && slideCount > 1 && (
+          <div className="hero-slider-dots" role="tablist" aria-label="Slide navigation">
+            {validSlides.map((_, index) => (
+              <button
+                key={index}
+                type="button"
+                className={`hero-slider-dot${index === activeSlideIndex ? ' active' : ''}`}
+                onClick={() => goToSlide(index)}
+                role="tab"
+                aria-selected={index === activeSlideIndex}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     );
   }

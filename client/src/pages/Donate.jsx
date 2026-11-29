@@ -1,3 +1,4 @@
+import { StatusPopup } from '../components/NoticeProvider.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSite } from '../SiteContext.jsx';
@@ -148,7 +149,7 @@ export default function Donate() {
                 <p className="small muted">{isMr ? 'ऑनलाइन पेमेंट लवकरच सुरू होईल. कृपया वरील QR कोडचा वापर करा.' : 'Online payment is not switched on yet. Please use the QR code.'}</p>
               )}
               {pay.enabled && <p className="small muted">{isMr ? 'ऑनलाइन दान आपोआप हिशोब वहीत नोंदवले जाते आणि तात्काळ पावती मिळते.' : 'Online payments are recorded in the ledger automatically, with an instant receipt number.'}</p>}
-              {status && <div className={`status ${status.kind}`} role="status">{status.text}</div>}
+              <StatusPopup s={status} />
             </div>
 
             <div className="how">

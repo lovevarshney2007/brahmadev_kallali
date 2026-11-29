@@ -225,13 +225,7 @@ export default function Yatra() {
                       <span style={{ fontSize: '1.5rem' }}>📄</span>
                       <strong>{isMr ? 'अधिकृत यात्रा कार्यक्रम (PDF)' : 'Official Yatra Programme (PDF)'}</strong>
                     </div>
-                    <button
-                      type="button"
-                      className="btn small primary"
-                      onClick={() => alert(yp.pdfNotice || 'The official PDF programme will be available for download once confirmed by the trust.')}
-                    >
-                      {yp.downloadPdf || 'Download Programme (PDF)'}
-                    </button>
+                    <span className="chip pending">{isMr ? 'लवकरच जाहीर होईल' : 'To be announced'}</span>
                   </div>
                   <p className="small muted" style={{ margin: 0 }}>
                     ℹ️ {yp.pdfNotice}

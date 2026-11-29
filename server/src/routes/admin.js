@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
+import rateLimit from 'express-rate-limit';
 import { ah } from '../utils/asyncHandler.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { Donation } from '../models/Donation.js';
@@ -10,10 +11,22 @@ import { donationInput, expenseInput, settingsInput, ValidationError } from '../
 import { ledgerSummary, pageParams, invalidateLedgerCache } from '../services/ledger.js';
 import { Photo } from '../models/Photo.js';
 import { Enquiry } from '../models/Enquiry.js';
+import { Admin, PASSWORD_COMPLEXITY } from '../models/Admin.js';
 import { deleteFromCloudinary, uploadMiddleware, uploadBuffer } from '../middleware/upload.js';
 
 const router = Router();
 router.use(requireAdmin);
+
+// Rate limiting for admin user management (stricter than global)
+// 10 changes (add/delete) per minute per IP; read-only list views are not counted
+const adminUserRateLimit = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 10,
+  skip: (req) => req.method === 'GET',
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many admin user management requests. Please wait a minute.' },
+});
 
 const checkId = (id) => {
   if (!mongoose.isValidObjectId(id)) throw new ValidationError('Unknown entry.');
@@ -193,6 +206,22 @@ router.delete('/slider/:index', ah(async (req, res) => {
   res.json({ message: 'Slide deleted.', slides: s.heroSlides });
 }));
 
+// Update slides order & metadata (PUT array of slides — no image re-upload)
+router.put('/slider/reorder', ah(async (req, res) => {
+  const s = await getSettings();
+  const incoming = Array.isArray(req.body.slides) ? req.body.slides : [];
+  // Validate each slide has an imageUrl that matches existing slides
+  const existing = (s.heroSlides || []).map(sl => sl.imageUrl);
+  const validated = incoming.filter(sl => sl.imageUrl && existing.includes(sl.imageUrl));
+  s.heroSlides = validated.map((sl, i) => ({
+    imageUrl: sl.imageUrl,
+    publicId: sl.publicId || '',
+    alt: String(sl.alt || '').trim().slice(0, 300),
+    title: String(sl.title || '').trim().slice(0, 200),
+    caption: String(sl.caption || '').trim().slice(0, 500),
+    order: i,
+  }));
+
 // Update a single slide (supports replacing image and/or editing title, alt, caption)
 router.put('/slider/:index', uploadMiddleware.single('image'), ah(async (req, res) => {
   const idx = parseInt(req.params.index, 10);
@@ -235,21 +264,6 @@ router.put('/slider/:index', uploadMiddleware.single('image'), ah(async (req, re
   res.json({ slide: slides[idx], slides: s.heroSlides });
 }));
 
-// Update slides order & metadata (PUT array of slides — no image re-upload)
-router.put('/slider/reorder', ah(async (req, res) => {
-  const s = await getSettings();
-  const incoming = Array.isArray(req.body.slides) ? req.body.slides : [];
-  // Validate each slide has an imageUrl that matches existing slides
-  const existing = (s.heroSlides || []).map(sl => sl.imageUrl);
-  const validated = incoming.filter(sl => sl.imageUrl && existing.includes(sl.imageUrl));
-  s.heroSlides = validated.map((sl, i) => ({
-    imageUrl: sl.imageUrl,
-    publicId: sl.publicId || '',
-    alt: String(sl.alt || '').trim().slice(0, 300),
-    title: String(sl.title || '').trim().slice(0, 200),
-    caption: String(sl.caption || '').trim().slice(0, 500),
-    order: i,
-  }));
   await s.save();
   res.json({ slides: s.heroSlides });
 }));
@@ -278,6 +292,50 @@ router.get('/export/:kind.csv', ah(async (req, res) => {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${kind}.csv"`);
   res.send('﻿' + rows.map((r) => r.map(csvCell).join(',')).join('\n'));
+}));
+
+// ---- Admin User Management ----
+// Apply stricter rate limiting to user management endpoints
+router.use('/users', adminUserRateLimit);
+
+router.get('/users', ah(async (_req, res) => {
+  const admins = await Admin.find().select('-passwordHash').sort({ createdAt: -1 });
+  res.json(admins);
+}));
+
+router.post('/users', ah(async (req, res) => {
+  const { name, email, password } = req.body;
+  if (!name?.trim() || !email?.trim() || !password) {
+    throw new ValidationError('Name, email and password are required.');
+  }
+  if (!PASSWORD_COMPLEXITY.test(password)) {
+    throw new ValidationError('Password must be at least 12 characters long and contain uppercase, lowercase, a number, and a special character (@$!%*?&._-).');
+  }
+  const existing = await Admin.findOne({ email: email.toLowerCase().trim() });
+  if (existing) throw new ValidationError('An admin with this email already exists.');
+  const passwordHash = await Admin.hashPassword(password);
+  const admin = await Admin.create({
+    name: name.trim(),
+    email: email.toLowerCase().trim(),
+    passwordHash,
+  });
+  res.status(201).json({ id: admin._id, name: admin.name, email: admin.email, createdAt: admin.createdAt });
+}));
+
+router.delete('/users/:id', ah(async (req, res) => {
+  checkId(req.params.id);
+  // Prevent deleting the last admin
+  const count = await Admin.countDocuments();
+  if (count <= 1) {
+    throw new ValidationError('Cannot delete the only admin user.');
+  }
+  // Prevent self-deletion
+  if (req.params.id === req.admin._id.toString()) {
+    throw new ValidationError('You cannot delete your own account.');
+  }
+  const deleted = await Admin.findByIdAndDelete(req.params.id);
+  if (!deleted) return res.status(404).json({ error: 'Admin user not found.' });
+  res.json({ message: 'Admin user deleted successfully.' });
 }));
 
 export default router;

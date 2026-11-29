@@ -229,7 +229,7 @@ export default function QRPlaceholder({
         </p>
       </div>
 
-      <style jsx>{`
+      <style>{`
         @keyframes pulse {
           0%, 100% { transform: scale(1); box-shadow: 0 8px 24px -8px rgba(245,176,65,.5); }
           50% { transform: scale(1.05); box-shadow: 0 12px 32px -8px rgba(245,176,65,.7); }

@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { StatusPopup } from '../../components/NoticeProvider.jsx';
+import PasswordInput from '../../components/PasswordInput.jsx';
 import { api } from '../../api.js';
 
 export default function AdminLogin() {
@@ -8,6 +10,7 @@ export default function AdminLogin() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const navigate = useNavigate();
+  const notice = useMemo(() => (error ? { kind: 'error', text: error } : null), [error]);
 
   async function submit(e) {
     e.preventDefault();
@@ -51,8 +54,7 @@ export default function AdminLogin() {
 
           <label className="field" htmlFor="password">
             Password
-            <input
-              type="password"
+            <PasswordInput
               id="password"
               autoComplete="current-password"
               required
@@ -61,7 +63,11 @@ export default function AdminLogin() {
             />
           </label>
 
-          {error && <div className="status error" role="alert">{error}</div>}
+          <div className="login-links">
+            <Link to="/admin/forgot-password">Forgot password?</Link>
+          </div>
+
+          <StatusPopup s={notice} onClose={() => setError('')} />
 
           <button className="btn primary" type="submit" disabled={busy}>
             {busy ? 'Signing in…' : 'Sign in'}

@@ -136,7 +136,7 @@ export default function QuickActionBadges() {
                   {isMr ? 'दर्शन व नित्य आरती वेळा' : 'Daily Darshan & Aarti Timings'}
                 </h3>
                 <small className="darshan-modal-sub">
-                  {isMr ? 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी' : 'Shri Kshetra Brahmadev Devasthan, Kallali'}
+                  {isMr ? 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी)' : 'Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali)'}
                 </small>
               </div>
               <button

@@ -1,8 +1,8 @@
 export const translations = {
   en: {
     brandTitle: "Shri Kshetra Brahmadev",
-    brandSub: "Devasthan · Kallali",
-    brandFull: "Shri Kshetra Brahmadev Devasthan, Kallali",
+    brandSub: "Devasthan · Kallali (Kalhali)",
+    brandFull: "Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali)",
 
     // Navigation
     nav: {
@@ -19,7 +19,7 @@ export const translations = {
       photoGallery: "Photo Gallery",
       videoGallery: "Video Gallery",
       news: "News & Updates",
-      visit: "Visit Kallali",
+      visit: "Visit Kallali (Kalhali)",
       committee: "Committee",
       contact: "Contact",
       donate: "DONATE",
@@ -31,7 +31,7 @@ export const translations = {
       title: "Shri Kshetra Brahmadev Devasthan",
       location: "Kallali (Kalhali), Kandhar, Nanded, Maharashtra - 431715",
       tagline: "Faith • Devotion • Tradition • Service",
-      intro: "Welcome to Shri Kshetra Brahmadev Devasthan, Kallali — a place of faith, devotion and spiritual heritage. Explore the temple, learn about its traditions, discover the Yatra Mahotsav and stay connected with temple activities and community updates.",
+      intro: "Welcome to Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali) — a place of faith, devotion and spiritual heritage. Explore the temple, learn about its traditions, discover the Yatra Mahotsav and stay connected with temple activities and community updates.",
       exploreBtn: "Explore the Temple",
       yatraBtn: "About the Yatra",
       visitBtn: "Plan Your Visit",
@@ -44,7 +44,7 @@ export const translations = {
     about: {
       eyebrow: "About the temple",
       title: "A place of devotion and spiritual connection",
-      p1: "Shri Kshetra Brahmadev Devasthan, located in Kallali, is a place where devotees come together for worship, prayers and religious celebrations. The temple aims to preserve its traditions, encourage community participation and maintain its spiritual heritage for future generations.",
+      p1: "Shri Kshetra Brahmadev Devasthan, located in Kallali (Kalhali), is a place where devotees come together for worship, prayers and religious celebrations. The temple aims to preserve its traditions, encourage community participation and maintain its spiritual heritage for future generations.",
       p2: "Beyond its religious significance, the Devasthan carries the cultural heritage and collective devotion of the region. Our aim is to preserve its traditions, encourage spiritual life and provide devotees with reliable, official information.",
       blessing: "May the blessings of Lord Brahmadev bring peace, prosperity, happiness and well-being to everyone.",
       c1Title: "Preserve Traditions",
@@ -131,7 +131,7 @@ export const translations = {
     visit: {
       eyebrow: "Visitor information",
       title: "Plan Your Visit",
-      desc: "Shri Kshetra Brahmadev Devasthan is situated in Kallali (Kalhali), Kandhar Taluka, Nanded District, Maharashtra (PIN: 431715). Here is how you can easily reach the temple.",
+      desc: "Shri Kshetra Brahmadev Devasthan is located in Kallali (Kalhali), Maharashtra (near Mukhed in the Nanded district), Kandhar Taluka, PIN: 431715. Here is how you can easily reach the temple.",
       templeLabel: "Temple",
       templeVal: "Shri Kshetra Brahmadev Devasthan",
       villageLabel: "Village",
@@ -146,7 +146,7 @@ export const translations = {
       byRoad: "By Road",
       roadDesc: "Well connected by road from Kandhar, Mukhed, and Nanded. State transport buses and private taxis operate regularly.",
       byBus: "By Bus",
-      busDesc: "Regular MSRTC buses connect Nanded and Kandhar. From Kandhar, local shared autos and buses connect to Kallali.",
+      busDesc: "Regular MSRTC buses connect Nanded and Kandhar. From Kandhar, local shared autos and buses connect to Kallali (Kalhali).",
       byRail: "By Rail",
       railDesc: "Nearest major railway station: Hazur Sahib Nanded (NED) — approx. 65 km. Direct trains connect from Mumbai, Pune, Hyderabad, and Delhi.",
       byAir: "By Air",
@@ -214,13 +214,13 @@ export const translations = {
     // Yatra Page
     yatraPage: {
       title: "Shri Brahmadev Yatra Mahotsav",
-      subtitle: "The annual sacred festival celebrating the glory, devotion and spiritual heritage of Shri Kshetra Brahmadev, Kallali.",
+      subtitle: "The annual sacred festival celebrating the glory, devotion and spiritual heritage of Shri Kshetra Brahmadev, Kallali (Kalhali).",
       disclaimer: "Official programme and exact dates for the upcoming Yatra Mahotsav are being finalized by the organizing committee and will be announced here.",
       tabOverview: "Yatra Overview",
       tabSchedule: "Programme & Schedule",
       tabRituals: "Rituals & Traditions",
       overviewHeading: "Significance of the Yatra",
-      overviewText: "The annual Yatra Mahotsav of Shri Brahmadev Devasthan is the most anticipated devotional festival in the region. Devotees from Kallali, surrounding villages across Nanded district and pilgrims from afar gather in large numbers to offer worship, participate in the sacred procession, and seek the blessings of Lord Brahmadev.",
+      overviewText: "The annual Yatra Mahotsav of Shri Brahmadev Devasthan is the most anticipated devotional festival in the region. Devotees from Kallali (Kalhali), surrounding villages across Nanded district and pilgrims from afar gather in large numbers to offer worship, participate in the sacred procession, and seek the blessings of Lord Brahmadev.",
       communityAspect: "A Celebration of Community and Harmony",
       communityText: "The Yatra is not just a religious event; it is a grand social and cultural gathering that unites people across communities. Traditional kirtans, bhajans, community feasts (Mahaprasad), and cultural performances reflect the vibrant living heritage of Maharashtra.",
       scheduleHeading: "Yatra Programme & Schedule",
@@ -292,16 +292,16 @@ export const translations = {
 
     // Footer
     footer: {
-      title: "Shri Kshetra Brahmadev Devasthan, Kallali",
+      title: "Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali)",
       desc: "A sacred sanctuary of faith, devotion, and Vedic spiritual heritage in Kallali (Kalhali), Kandhar, Nanded, Maharashtra (PIN: 431715).",
       mantra: "॥ ॐ ब्रह्मणे नमः ॥ Shri Brahmadev Prasanna ॥",
-      copyright: "Shri Kshetra Brahmadev Devasthan, Kallali. All rights reserved.",
+      copyright: "Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali). All rights reserved.",
       home: "Home",
       about: "About Us",
       yatra: "Yatra Mahotsav",
       gallery: "Gallery",
       news: "News & Updates",
-      visit: "Visit Kallali",
+      visit: "Visit Kallali (Kalhali)",
       committee: "Committee",
       ledger: "Daan Ledger",
       contact: "Contact",
@@ -375,8 +375,8 @@ export const translations = {
 
   mr: {
     brandTitle: "श्री क्षेत्र ब्रह्मदेव",
-    brandSub: "देवस्थान · कल्लाळी",
-    brandFull: "श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी",
+    brandSub: "देवस्थान · कल्लाळी (कल्हाळी)",
+    brandFull: "श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी)",
 
     // Navigation
     nav: {
@@ -393,7 +393,7 @@ export const translations = {
       photoGallery: "छायाचित्रे",
       videoGallery: "व्हिडिओ दालन",
       news: "बातम्या व घडामोडी",
-      visit: "कल्लाळी भेट",
+      visit: "कल्लाळी (कल्हाळी) भेट",
       committee: "विश्वस्त मंडळ",
       contact: "संपर्क",
       donate: "दान करा",
@@ -405,7 +405,7 @@ export const translations = {
       title: "श्री क्षेत्र ब्रह्मदेव देवस्थान",
       location: "कल्लाळी (कल्हाळी), कंधार, नांदेड, महाराष्ट्र - ४३१७१५",
       tagline: "श्रद्धा • भक्ती • परंपरा • सेवा",
-      intro: "श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी येथे आपले स्वागत आहे — श्रद्धा, भक्ती आणि आध्यात्मिक वारशाचे पावन धाम. मंदिराची माहिती घ्या, प्राचीन परंपरा जाणून घ्या, भव्य यात्रा महोत्सवाचा आनंद घ्या आणि मंदिर उपक्रमांशी जोडलेले रहा.",
+      intro: "श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी) येथे आपले स्वागत आहे — श्रद्धा, भक्ती आणि आध्यात्मिक वारशाचे पावन धाम. मंदिराची माहिती घ्या, प्राचीन परंपरा जाणून घ्या, भव्य यात्रा महोत्सवाचा आनंद घ्या आणि मंदिर उपक्रमांशी जोडलेले रहा.",
       exploreBtn: "मंदिराविषयी जाणून घ्या",
       yatraBtn: "यात्रा महोत्सवाविषयी",
       visitBtn: "भेटीचे नियोजन करा",
@@ -418,7 +418,7 @@ export const translations = {
     about: {
       eyebrow: "देवस्थान परिचय",
       title: "श्रद्धा आणि भक्तीचे पावन तीर्थक्षेत्र",
-      p1: "नांदेड जिल्ह्यातील कंधार तालुक्यातील कल्लाळी येथील श्री क्षेत्र ब्रह्मदेव देवस्थान हे पंचक्रोशीतील भाविकांचे नितांत श्रद्धास्थान आहे. नित्य पूजा-अर्चा, धार्मिक विधी आणि सण-उत्सवांसाठी सर्व भाविक येथे एकवटतात.",
+      p1: "नांदेड जिल्ह्यातील कंधार तालुक्यातील कल्लाळी (कल्हाळी) येथील श्री क्षेत्र ब्रह्मदेव देवस्थान हे पंचक्रोशीतील भाविकांचे नितांत श्रद्धास्थान आहे. नित्य पूजा-अर्चा, धार्मिक विधी आणि सण-उत्सवांसाठी सर्व भाविक येथे एकवटतात.",
       p2: "केवळ धार्मिक महत्त्वच नव्हे, तर हे देवस्थान गावच्या सांस्कृतिक वारशाचे आणि परंपरेचे प्रतीक आहे. मंदिराची परंपरा जतन करणे, आध्यात्मिक जीवन समृद्ध करणे आणि भाविकांपर्यंत अधिकृत माहिती पोहोचवणे हे या ट्रस्टचे उद्दिष्ट आहे.",
       blessing: "भगवान ब्रह्मदेवांच्या कृपेने सर्वांच्या जीवनात सुख, शांती, समृद्धी आणि उत्तम आरोग्य लाभो हीच प्रार्थना.",
       c1Title: "परंपरा संवर्धन",
@@ -504,8 +504,8 @@ export const translations = {
     // Visit Section
     visit: {
       eyebrow: "दर्शन माहिती व मार्ग",
-      title: "कल्लाळी भेट व नियोजन",
-      desc: "श्री क्षेत्र ब्रह्मदेव देवस्थान हे कल्लाळी (कल्हाळी), तालुका कंधार, जिल्हा नांदेड, महाराष्ट्र (पिन: ४३१७१५) येथे स्थित आहे. येथे पोहोचण्याचे मार्ग खालीलप्रमाणे आहेत.",
+      title: "कल्लाळी (कल्हाळी) भेट व नियोजन",
+      desc: "श्री क्षेत्र ब्रह्मदेव देवस्थान हे कल्लाळी (कल्हाळी), महाराष्ट्र (नांदेड जिल्ह्यातील मुखेडजवळ), तालुका कंधार, पिन: ४३१७१५ येथे स्थित आहे. येथे पोहोचण्याचे मार्ग खालीलप्रमाणे आहेत.",
       templeLabel: "मंदिर",
       templeVal: "श्री क्षेत्र ब्रह्मदेव देवस्थान",
       villageLabel: "गाव",
@@ -520,7 +520,7 @@ export const translations = {
       byRoad: "रस्ते मार्गाने",
       roadDesc: "कंधार, मुखेड आणि नांदेडवरून उत्तम रस्ते जोडणी आहे. एसटी बसेस आणि खाजगी वाहने नियमित उपलब्ध असतात.",
       byBus: "बस मार्गाने",
-      busDesc: "नांदेड आणि कंधारसाठी वारंवार एसटी बसेस आहेत. कंधारवरून स्थानिक रिक्षा किंवा वाहनाने कल्लाळी गाठता येते.",
+      busDesc: "नांदेड आणि कंधारसाठी वारंवार एसटी बसेस आहेत. कंधारवरून स्थानिक रिक्षा किंवा वाहनाने कल्लाळी (कल्हाळी) गाठता येते.",
       byRail: "रेल्वे मार्गाने",
       railDesc: "सर्वात जवळचे मोठे रेल्वे स्थानक: हुजूर साहिब नांदेड (NED) — सुमारे ६५ कि.मी. मुंबई, पुणे, हैद्राबादहून थेट रेल्वे सेवा उपलब्ध.",
       byAir: "विमान मार्गाने",
@@ -588,7 +588,7 @@ export const translations = {
     // Yatra Page
     yatraPage: {
       title: "श्री ब्रह्मदेव यात्रा महोत्सव",
-      subtitle: "श्री क्षेत्र ब्रह्मदेव, कल्लाळी येथील भक्ती, श्रद्धा आणि सांस्कृतिक वैभवाचा भव्य वार्षिक लोकोत्सव.",
+      subtitle: "श्री क्षेत्र ब्रह्मदेव, कल्लाळी (कल्हाळी) येथील भक्ती, श्रद्धा आणि सांस्कृतिक वैभवाचा भव्य वार्षिक लोकोत्सव.",
       disclaimer: "आगामी यात्रा महोत्सवाचे अधिकृत वेळापत्रक व अचूक तारखा विश्वस्त मंडळाकडून अंतिम केल्या जात असून लवकरच येथे प्रसिद्ध केल्या जातील.",
       tabOverview: "यात्रा परिचय",
       tabSchedule: "कार्यक्रम व वेळापत्रक",
@@ -666,16 +666,16 @@ export const translations = {
 
     // Footer
     footer: {
-      title: "श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी",
+      title: "श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी)",
       desc: "श्रद्धा, भक्ती आणि परंपरेचे पावन तीर्थक्षेत्र — कल्लाळी (कल्हाळी), ता. कंधार, जि. नांदेड, महाराष्ट्र (पिन: ४३१७१५).",
       mantra: "॥ ॐ ब्रह्मणे नमः ॥ श्री ब्रह्मदेव प्रसन्न ॥",
-      copyright: "श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी. सर्व हक्क सुरक्षित.",
+      copyright: "श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी). सर्व हक्क सुरक्षित.",
       home: "मुख्यपृष्ठ",
       about: "आमच्याबद्दल",
       yatra: "यात्रा महोत्सव",
       gallery: "दालन",
       news: "बातम्या व घडामोडी",
-      visit: "कल्लाळी भेट",
+      visit: "कल्लाळी (कल्हाळी) भेट",
       committee: "विश्वस्त मंडळ",
       ledger: "दान हिशोब वही",
       contact: "संपर्क",

@@ -19,7 +19,7 @@ function formatZodError(err) {
 // 1. Donation Validation Schema
 const donationZod = z.object({
   date: z.coerce.date({
-    errorMap: () => ({ message: 'Please enter a valid date.' }),
+    error: 'Please enter a valid date.',
   }).refine((d) => d.getTime() <= Date.now() + 24 * 3600 * 1000, {
     message: 'The date cannot be in the future.',
   }),
@@ -28,10 +28,10 @@ const donationZod = z.object({
   phone: z.string().trim().max(20).default(''),
   amount: z.coerce.number().int().min(1, 'Amount must be at least ₹1.').max(10_00_00_000, 'Amount looks too large.'),
   purpose: z.enum(PURPOSES, {
-    errorMap: () => ({ message: 'Please choose a purpose from the list.' }),
+    error: 'Please choose a purpose from the list.',
   }).default('General daan'),
   source: z.enum(DONATION_SOURCES.filter(s => s !== 'razorpay'), {
-    errorMap: () => ({ message: 'Please choose how the daan was received.' }),
+    error: 'Please choose how the daan was received.',
   }).default('upi'),
   ref: z.string().optional().default(''),
   note: z.string().trim().max(300).default(''),
@@ -50,12 +50,12 @@ export function donationInput(body) {
 // 2. Expense Validation Schema
 const expenseZod = z.object({
   date: z.coerce.date({
-    errorMap: () => ({ message: 'Please enter a valid date.' }),
+    error: 'Please enter a valid date.',
   }),
-  item: z.string().trim().min(1, 'Please describe the expense.').max(200),
+  item: z.string({ error: 'Please describe the expense.' }).trim().min(1, 'Please describe the expense.').max(200),
   amount: z.coerce.number().int().min(1, 'Amount must be at least ₹1.').max(10_00_00_000, 'Amount looks too large.'),
   purpose: z.enum(PURPOSES, {
-    errorMap: () => ({ message: 'Please choose a purpose from the list.' }),
+    error: 'Please choose a purpose from the list.',
   }).default('Temple upkeep'),
   paidTo: z.string().trim().max(120).default(''),
   billNo: z.string().trim().max(60).default(''),

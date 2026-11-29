@@ -1,6 +1,6 @@
 /**
  * Official Google Maps targets for Shri Kshetra Brahmadev Devasthan
- * Situated in Kalhali (Kallali), Kandhar, Nanded district, Maharashtra (PIN: 431715).
+ * Situated in Kallali (Kalhali), Kandhar, Nanded district, Maharashtra (PIN: 431715).
  */
 export const TEMPLE_MAPS_QUERY =
   'Shri Brahmadev Devasthan, Kalhali, Kandhar, Nanded, Maharashtra 431715';

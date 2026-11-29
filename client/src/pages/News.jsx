@@ -15,8 +15,8 @@ export default function News() {
         ? 'श्री क्षेत्र ब्रह्मदेव देवस्थानचे अधिकृत संकेतस्थळ व डिजिटल दान वही सुरू'
         : 'Official Launch of Devasthan Website & Digital Daan Ledger',
       summary: isMr
-        ? 'कल्लाळी येथील श्री क्षेत्र ब्रह्मदेव मंदिराचे अधिकृत संकेतस्थळ भाविकांच्या सेवेसाठी सुरू करण्यात आले आहे. सर्व देणग्या आणि खर्च या संकेतस्थळावर पारदर्शकपणे पाहिले जाऊ शकतात.'
-        : 'The official website of Shri Kshetra Brahmadev Devasthan, Kallali is now live. Devotees can now access verified information, donate securely via official UPI QR, and view public financial records openly.',
+        ? 'कल्लाळी (कल्हाळी) येथील श्री क्षेत्र ब्रह्मदेव मंदिराचे अधिकृत संकेतस्थळ भाविकांच्या सेवेसाठी सुरू करण्यात आले आहे. सर्व देणग्या आणि खर्च या संकेतस्थळावर पारदर्शकपणे पाहिले जाऊ शकतात.'
+        : 'The official website of Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali) is now live. Devotees can now access verified information, donate securely via official UPI QR, and view public financial records openly.',
     },
     {
       id: 'yatra-prep',

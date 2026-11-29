@@ -24,3 +24,8 @@ npm-debug.log*
 .idea/
 *.swp
 *.swo
+
+# Local secrets / test artifacts (never commit)
+server/.env.production
+cookies*.txt
+server/cookies*.txt

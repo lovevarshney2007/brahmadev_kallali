@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { StatusPopup } from '../components/NoticeProvider.jsx';
 import { useSite } from '../SiteContext.jsx';
 import { inr, api, fmtDate } from '../api.js';
 import { Shrine, SectionHead, Tbc } from '../components/Decor.jsx';
@@ -77,6 +78,11 @@ export default function Home() {
   const [enquiryLoading, setEnquiryLoading] = useState(false);
   const [enquirySuccess, setEnquirySuccess] = useState(false);
   const [enquiryError, setEnquiryError] = useState('');
+  const enquiryNotice = useMemo(() => {
+    if (enquiryError) return { kind: 'error', text: enquiryError };
+    if (enquirySuccess) return { kind: 'ok', text: t.contact.successMsg };
+    return null;
+  }, [enquiryError, enquirySuccess, t]);
 
   useEffect(() => {
     api('/gallery/public/photos?limit=100')
@@ -187,14 +193,14 @@ export default function Home() {
     {
       image: '/banners/banner2.png',
       alt: isMr
-        ? 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी - श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम'
-        : 'Shri Kshetra Brahmadev Devasthan, Kallali - Sacred Abode of Faith & Devotion',
+        ? 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी) - श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम'
+        : 'Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali) - Sacred Abode of Faith & Devotion',
     },
     {
       image: '/banners/banner1.png',
       alt: isMr
-        ? 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी - भव्य प्रवेशद्वार व मंदिर परिसर'
-        : 'Shri Kshetra Brahmadev Devasthan, Kallali - Temple Sanctum & Premises',
+        ? 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी) - भव्य प्रवेशद्वार व मंदिर परिसर'
+        : 'Shri Kshetra Brahmadev Devasthan, Kallali (Kalhali) - Temple Sanctum & Premises',
     },
   ];
 
@@ -218,6 +224,7 @@ export default function Home() {
           showArrows={true}
           showDots={true}
           pauseOnHover={true}
+          crossFade={true}
         />
       </section>
 
@@ -248,7 +255,7 @@ export default function Home() {
           <a href="#visit" className="quick-pill">
             <span className="quick-pill-icon" aria-hidden="true">📍</span>
             <div className="quick-pill-text">
-              <strong>{isMr ? 'कल्लाळी दर्शन' : 'Visit Kallali'}</strong>
+              <strong>{isMr ? 'कल्लाळी (कल्हाळी) दर्शन' : 'Visit Kallali (Kalhali)'}</strong>
               <small>{isMr ? 'मार्ग व संपर्क' : 'Route & Guide'}</small>
             </div>
           </a>
@@ -393,8 +400,8 @@ export default function Home() {
 
               <p className="live-lead">
                 {isMr
-                  ? 'घरबसल्या घ्या कल्लाळी येथील श्री ब्रह्मदेवांचे पावन दर्शन व नित्य आरतीचे थेट प्रक्षेपण. दररोज अधिकृत यूट्यूब चॅनलवर थेट प्रक्षेपणाचा लाभ घ्या.'
-                  : 'Experience the divine presence and sacred daily aartis of Shri Brahmadev live from Kallali on our official YouTube channel.'}
+                  ? 'घरबसल्या घ्या कल्लाळी (कल्हाळी) येथील श्री ब्रह्मदेवांचे पावन दर्शन व नित्य आरतीचे थेट प्रक्षेपण. दररोज अधिकृत यूट्यूब चॅनलवर थेट प्रक्षेपणाचा लाभ घ्या.'
+                  : 'Experience the divine presence and sacred daily aartis of Shri Brahmadev live from Kallali (Kalhali) on our official YouTube channel.'}
               </p>
 
               {/* 3 Live Aarti Timings */}
@@ -838,7 +845,7 @@ export default function Home() {
                 t.visit.distanceFromKandhar,
                 t.visit.distanceFromNanded,
                 t.visit.travelTimeRoad,
-                isMr ? 'कंधार व मुखेडवरून कल्लाळीसाठी नियमित एसटी बसेस' : 'Regular ST buses and private autos from Kandhar/Mukhed to Kallali',
+                isMr ? 'कंधार व मुखेडवरून कल्लाळीसाठी नियमित एसटी बसेस' : 'Regular ST buses and private autos from Kandhar/Mukhed to Kallali (Kalhali)',
               ]}
               mapsUrl={TEMPLE_MAPS_DIRECTIONS_URL}
               mapsLabel={t.visit.mapsBtn}
@@ -853,7 +860,7 @@ export default function Home() {
                 t.visit.distanceFromNanded,
                 t.visit.travelTimeRail,
                 isMr ? 'प्रमुख स्थानक: नांदेड (NED) — मुंबई, पुणे, हैद्राबादशी जोडलेले' : 'Major station: Hazur Sahib Nanded (NED) — direct express trains',
-                isMr ? 'नांदेड स्थानकावरून कंधार/कल्लाळीसाठी वाहने उपलब्ध' : 'Taxi or bus available from Nanded Station to Kandhar/Kallali',
+                isMr ? 'नांदेड स्थानकावरून कंधार/कल्लाळीसाठी वाहने उपलब्ध' : 'Taxi or bus available from Nanded Station to Kandhar/Kallali (Kalhali)',
               ]}
               mapsUrl={`https://www.google.com/maps/dir//Nanded+Railway+Station+Nanded+Maharashtra/@19.1617,77.3048,12z`}
               mapsLabel="Nanded Station on Maps"
@@ -941,7 +948,7 @@ export default function Home() {
                 title={
                   isMr
                     ? 'गुगल मॅप्सवर श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी), कंधार, नांदेडचे स्थान'
-                    : 'Shri Brahmadev Devasthan, Kalhali, Kandhar, Nanded on Google Maps'
+                    : 'Shri Brahmadev Devasthan, Kallali (Kalhali), Kandhar, Nanded on Google Maps'
                 }
               />
             </div>
@@ -1231,38 +1238,9 @@ export default function Home() {
                 {t.contact.formDesc}
               </p>
 
-              {enquirySuccess && (
-                <div
-                  style={{
-                    background: 'var(--good-bg)',
-                    color: 'var(--good)',
-                    padding: '0.9rem 1.2rem',
-                    borderRadius: '8px',
-                    marginBottom: '1.2rem',
-                    border: '1px solid rgba(46,125,50,0.3)',
-                    fontWeight: 500,
-                  }}
-                >
-                  ✓ {t.contact.successMsg}
-                </div>
-              )}
+              <StatusPopup s={enquiryNotice} onClose={() => { setEnquirySuccess(false); setEnquiryError(''); }} />
 
-              {enquiryError && (
-                <div
-                  style={{
-                    background: 'var(--danger-bg)',
-                    color: 'var(--danger)',
-                    padding: '0.8rem 1.2rem',
-                    borderRadius: '8px',
-                    marginBottom: '1.2rem',
-                    border: '1px solid rgba(192,57,43,0.3)',
-                  }}
-                >
-                  ✕ {enquiryError}
-                </div>
-              )}
-
-              <form onSubmit={handleEnquirySubmit} style={{ display: 'grid', gap: '1rem' }}>
+              <form noValidate onSubmit={handleEnquirySubmit} style={{ display: 'grid', gap: '1rem' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
                   <div className="field">
                     <label htmlFor="enq-name" style={{ display: 'block', fontSize: '0.88rem', fontWeight: 600, marginBottom: '0.3rem' }}>
@@ -1422,8 +1400,8 @@ export default function Home() {
                 referrerPolicy="no-referrer-when-downgrade"
                 title={
                   isMr
-                    ? 'संपर्क - गुगल मॅप्सवर श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी'
-                    : 'Contact - Shri Brahmadev Devasthan, Kallali on Google Maps'
+                    ? 'संपर्क - गुगल मॅप्सवर श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी)'
+                    : 'Contact - Shri Brahmadev Devasthan, Kallali (Kalhali) on Google Maps'
                 }
               />
             </div>

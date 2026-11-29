@@ -1,24 +1,30 @@
+import PasswordInput from '../../components/PasswordInput.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, inr, fmtDate, today, UPI_RE } from '../../api.js';
 import { useSite } from '../../SiteContext.jsx';
+import { useNotice, StatusPopup } from '../../components/NoticeProvider.jsx';
 
 const SOURCES = [['upi', 'UPI / QR'], ['cash', 'Cash'], ['bank', 'Bank transfer'], ['cheque', 'Cheque']];
 
+// Shows messages as a site-wide pop-up (no inline banner).
 function Status({ s }) {
-  if (!s) return null;
-  return <div className={`status ${s.kind}`} role="status">{s.text}</div>;
+  return <StatusPopup s={s} />;
 }
 
 function ConfirmDeleteButton({ onConfirm, isMr = false }) {
-  const [asking, setAsking] = useState(false);
-  if (!asking) return <button type="button" className="btn small danger" onClick={() => setAsking(true)} style={{ width: '100%' }}>{isMr ? 'काढा' : 'Delete'}</button>;
-  return (
-    <span style={{ display: 'flex', gap: '.25rem', alignItems: 'center', width: '100%' }}>
-      <button type="button" className="btn small danger" onClick={() => { setAsking(false); onConfirm(); }} style={{ flex: 1, padding: '.35rem .25rem', fontSize: '.8rem' }}>{isMr ? 'खात्री करा' : 'Confirm'}</button>
-      <button type="button" className="btn small" onClick={() => setAsking(false)} style={{ flex: 1, padding: '.35rem .25rem', fontSize: '.8rem' }}>{isMr ? 'रद्द' : 'Cancel'}</button>
-    </span>
-  );
+  const { confirm } = useNotice();
+  async function ask() {
+    const ok = await confirm({
+      danger: true,
+      title: isMr ? 'हटवायचे का?' : 'Delete this?',
+      message: isMr ? 'ही कृती पूर्ववत करता येणार नाही.' : 'This cannot be undone.',
+      confirmLabel: isMr ? 'होय, काढा' : 'Yes, delete',
+      cancelLabel: isMr ? 'नाही' : 'Keep it',
+    });
+    if (ok) onConfirm();
+  }
+  return <button type="button" className="btn small danger" onClick={ask} style={{ width: '100%' }}>{isMr ? 'काढा' : 'Delete'}</button>;
 }
 
 // Cancel an entry with a reason. Entries are never deleted, so the ledger keeps an audit trail.
@@ -365,9 +371,9 @@ function GalleryModeration({ onChange }) {
         <div className="panel-head">
           <h3>{mediaTab === 'photos' ? (isMr ? 'छायाचित्र पडताळणी' : 'Photo Moderation') : (isMr ? 'व्हिडिओ पडताळणी' : 'Video Moderation')}</h3>
           <div className="btns">
-            <label className="check small"><input type="radio" name="gf" checked={statusFilter === 'pending'} onChange={() => setStatusFilter('pending')} /> {isMr ? 'प्रलंबित' : 'Pending'}</label>
-            <label className="check small"><input type="radio" name="gf" checked={statusFilter === 'approved'} onChange={() => setStatusFilter('approved')} /> {isMr ? 'मंजूर' : 'Approved'}</label>
             <label className="check small"><input type="radio" name="gf" checked={statusFilter === 'all'} onChange={() => setStatusFilter('all')} /> {isMr ? 'सर्व' : 'All'}</label>
+            <label className="check small"><input type="radio" name="gf" checked={statusFilter === 'approved'} onChange={() => setStatusFilter('approved')} /> {isMr ? 'मंजूर' : 'Approved'}</label>
+            <label className="check small"><input type="radio" name="gf" checked={statusFilter === 'pending'} onChange={() => setStatusFilter('pending')} /> {isMr ? 'प्रलंबित' : 'Pending'}</label>
           </div>
         </div>
         <Status s={status} />
@@ -433,6 +439,7 @@ function GalleryModeration({ onChange }) {
 
 function HeroSliderManager() {
   const { lang } = useSite();
+  const { confirm } = useNotice();
   const isMr = lang === 'mr';
 
   const [slides, setSlides] = useState(null);
@@ -730,21 +737,25 @@ function HeroSliderManager() {
   }
 
   async function restoreDefaults() {
-    if (!window.confirm(isMr ? 'मूळ देवस्थान बॅनर परत आणायचे का?' : 'Restore default temple banners?')) return;
+    if (!(await confirm({
+      title: isMr ? 'मूळ बॅनर परत आणायचे का?' : 'Restore default banners?',
+      message: isMr ? 'सध्याचे स्लायडर बदलून मूळ देवस्थान बॅनर लागतील.' : 'This replaces the current slider with the original temple banners.',
+      confirmLabel: isMr ? 'होय, परत आणा' : 'Yes, restore',
+    }))) return;
     try {
       const defaultSlides = [
         {
           imageUrl: '/banners/banner2.png',
           publicId: '',
-          alt: 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी - श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम',
-          title: 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी',
-          caption: 'श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम • कल्लाळी',
+          alt: 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी) - श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम',
+          title: 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी)',
+          caption: 'श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम • कल्लाळी (कल्हाळी)',
           order: 0,
         },
         {
           imageUrl: '/banners/banner1.png',
           publicId: '',
-          alt: 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी - भव्य प्रवेशद्वार व मंदिर परिसर',
+          alt: 'श्री क्षेत्र ब्रह्मदेव देवस्थान, कल्लाळी (कल्हाळी) - भव्य प्रवेशद्वार व मंदिर परिसर',
           title: 'श्री क्षेत्र ब्रह्मदेव देवस्थान',
           caption: 'भव्य प्रवेशद्वार, दीपमाळ व मंदिर परिसर',
           order: 1,
@@ -1148,7 +1159,7 @@ function HeroSliderManager() {
                 <input
                   value={editModalSlide.caption}
                   onChange={e => setEditModalSlide({ ...editModalSlide, caption: e.target.value })}
-                  placeholder={isMr ? 'उदा. श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम • कल्लाळी' : 'e.g. Sacred Abode of Faith, Devotion & Culture • Kallali'}
+                  placeholder={isMr ? 'उदा. श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम • कल्लाळी (कल्हाळी)' : 'e.g. Sacred Abode of Faith, Devotion & Culture • Kallali (Kalhali)'}
                   style={{
                     font: 'inherit',
                     padding: '.6rem .75rem',
@@ -1407,7 +1418,7 @@ function HeroSliderManager() {
                   <input
                     value={addForm.caption}
                     onChange={e => setAddForm({ ...addForm, caption: e.target.value })}
-                    placeholder={isMr ? 'उदा. श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम • कल्लाळी' : 'e.g. Sacred Abode of Faith, Devotion & Culture • Kallali'}
+                    placeholder={isMr ? 'उदा. श्रद्धा, भक्ती, सेवा व संस्कृतीचा पवित्र संगम • कल्लाळी (कल्हाळी)' : 'e.g. Sacred Abode of Faith, Devotion & Culture • Kallali (Kalhali)'}
                     style={{
                       font: 'inherit',
                       padding: '.55rem .75rem',
@@ -1720,11 +1731,133 @@ function Account() {
   return (
     <form className="panel form" onSubmit={submit} style={{ maxWidth: 560 }}>
       <h3 className="wide">{isMr ? 'पासवर्ड बदला' : 'Change password'}</h3>
-      <label>{isMr ? 'सध्याचा पासवर्ड' : 'Current password'}<input type="password" id="pCur" autoComplete="current-password" required value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} /></label>
-      <label>{isMr ? 'नवीन पासवर्ड (१०+ अक्षरे)' : 'New password (10+ characters)'}<input type="password" id="pNew" autoComplete="new-password" minLength={10} required value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} /></label>
+      <label>{isMr ? 'सध्याचा पासवर्ड' : 'Current password'}<PasswordInput id="pCur" autoComplete="current-password" required value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} /></label>
+      <label>{isMr ? 'नवीन पासवर्ड (किमान १२ अक्षरे, मोठे/लहान अक्षर, अंक, विशेष चिन्ह)' : 'New password (min 12 chars, upper/lower, number, special)'}<PasswordInput id="pNew" autoComplete="new-password" minLength={10} required value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} /></label>
       <div className="btns wide"><button className="btn primary" type="submit">{isMr ? 'पासवर्ड बदला' : 'Change password'}</button></div>
       <div className="wide"><Status s={status} /></div>
     </form>
+  );
+}
+
+function AdminUsers({ meId }) {
+  const { lang } = useSite();
+  const isMr = lang === 'mr';
+  const [admins, setAdmins] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState(null);
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [newAdmin, setNewAdmin] = useState({ name: '', email: '', password: '' });
+
+  const load = useCallback(async () => {
+    try {
+      const data = await api('/admin/users');
+      setAdmins(data);
+    } catch (e) {
+      setStatus({ kind: 'error', text: e.message });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function handleAdd(e) {
+    e.preventDefault();
+    if (!newAdmin.name.trim() || !newAdmin.email.trim() || !newAdmin.password.trim()) {
+      setStatus({ kind: 'error', text: isMr ? 'सर्व फील्ड आवश्यक आहेत.' : 'All fields are required.' });
+      return;
+    }
+    try {
+      await api('/admin/users', { method: 'POST', body: newAdmin });
+      setStatus({ kind: 'ok', text: isMr ? 'नवीन प्रशासक जोडला गेला.' : 'New admin user added.' });
+      setNewAdmin({ name: '', email: '', password: '' });
+      setShowAddForm(false);
+      load();
+    } catch (err) {
+      setStatus({ kind: 'error', text: err.message });
+    }
+  }
+
+  async function handleDelete(id) {
+    try {
+      await api(`/admin/users/${id}`, { method: 'DELETE' });
+      setStatus({ kind: 'ok', text: isMr ? 'प्रशासक काढला गेला.' : 'Admin user removed.' });
+      load();
+    } catch (err) {
+      setStatus({ kind: 'error', text: err.message });
+    }
+  }
+
+  if (loading) return <div className="panel admin-users-panel" style={{ padding: '2rem', textAlign: 'center' }}>{isMr ? 'लोड होत आहे…' : 'Loading…'}</div>;
+
+  return (
+    <div className="admin-users-container prose">
+      <div className="admin-users-panel">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+          <h3 className="wide" style={{ margin: 0 }}>{isMr ? 'प्रशासक व्यवस्थापन' : 'Admin User Management'}</h3>
+          <button className="btn primary" type="button" onClick={() => setShowAddForm(true)}>
+            {isMr ? 'नवीन प्रशासक जोडा' : 'Add New Admin'}
+          </button>
+        </div>
+        <p className="small muted">{isMr ? 'ट्रस्टचे विविध सदस्यांकडून प्रशासक खाते तयार करा. प्रत्येकाला स्वतंत्र लॉगिन असेल.' : 'Create separate admin accounts for multiple trust members. Each gets their own login.'}</p>
+        <Status s={status} />
+
+        {showAddForm && (
+          <form className="add-admin-form" onSubmit={handleAdd}>
+            <h4>{isMr ? 'नवीन प्रशासकाची माहिती' : 'New Admin Details'}</h4>
+            <label>
+              <span>{isMr ? 'पूर्ण नाव' : 'Full Name'}</span>
+              <input type="text" value={newAdmin.name} onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })} placeholder={isMr ? 'उदा. विकास पाटील' : 'e.g. Vikas Patil'} required />
+            </label>
+            <label>
+              <span>{isMr ? 'ईमेल' : 'Email'}</span>
+              <input type="email" value={newAdmin.email} onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })} placeholder="admin@brahmadev.org" required />
+            </label>
+            <label>
+              <span>{isMr ? 'पासवर्ड (किमान १२ अक्षरे, मोठे/लहान अक्षर, अंक, विशेष चिन्ह)' : 'Password (min 12 chars, upper/lower, number, special)'}</span>
+              <PasswordInput value={newAdmin.password} onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })} minLength={12} required autoComplete="new-password" />
+            </label>
+            <div className="btns">
+              <button className="btn primary" type="submit">{isMr ? 'प्रशासक तयार करा' : 'Create Admin'}</button>
+              <button className="btn" type="button" onClick={() => { setShowAddForm(false); setNewAdmin({ name: '', email: '', password: '' }); }}>{isMr ? 'रद्द करा' : 'Cancel'}</button>
+            </div>
+          </form>
+        )}
+
+        <div className="admin-table-container">
+          {!admins?.length ? (
+            <div className="empty">{isMr ? 'अद्याप कोणतेही प्रशासक नाहीत.' : 'No admin users yet.'}</div>
+          ) : (
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>{isMr ? 'नाव' : 'Name'}</th>
+                  <th>{isMr ? 'ईमेल' : 'Email'}</th>
+                  <th>{isMr ? 'तयार केले' : 'Created'}</th>
+                  <th>{isMr ? 'शेवटचा लॉगिन' : 'Last Login'}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {admins.map((a) => (
+                  <tr key={a._id}>
+                    <td><strong>{a.name}</strong></td>
+                    <td>{a.email}</td>
+                    <td className="small muted">{fmtDate(a.createdAt)}</td>
+                    <td className="small muted">{a.lastLoginAt ? fmtDate(a.lastLoginAt) : (isMr ? 'कधीच नाही' : 'Never')}</td>
+                    <td>
+                      {admins.length > 1 && String(a._id) !== String(meId) && (
+                        <ConfirmDeleteButton onConfirm={() => handleDelete(a._id)} isMr={isMr} />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -1867,6 +2000,7 @@ export default function AdminDashboard() {
     ['enquiries', isMr ? 'चौकशी व संदेश' : 'Enquiries'],
     ['slider', isMr ? 'मुख्य स्लायडर' : 'Home Slider'],
     ['settings', isMr ? 'संकेतस्थळ तपशील' : 'Site details'],
+    ['users', isMr ? 'प्रशासक खाते' : 'Admin Users'],
     ['account', isMr ? 'खाते' : 'Account']
   ];
 
@@ -1912,6 +2046,7 @@ export default function AdminDashboard() {
         {tab === 'enquiries' && <Enquiries />}
         {tab === 'slider' && <HeroSliderManager />}
         {tab === 'settings' && <SiteSettings onChange={refresh} />}
+        {tab === 'users' && <AdminUsers meId={admin?.id} />}
         {tab === 'account' && <Account />}
       </div>
     </section>
