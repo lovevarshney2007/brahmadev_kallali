@@ -2162,3 +2162,13 @@ tr.voided td{opacity:.55;text-decoration:line-through}
 @media (prefers-reduced-motion:reduce){
   .intro-splash{display:none !important}
 }
+
+/* Hero slider on phones/tablets: the banners are ~3:1, which made the slider only ~130px tall on a phone.
+   Use a taller frame and crop to the centre, where the banner text sits. */
+@media (max-width:768px){
+  .hero-slider-slide{aspect-ratio:2 / 1}
+  .hero-slider-image{height:100%;max-height:none;object-fit:cover;object-position:center}
+}
+@media (max-width:600px){
+  .hero-slider-slide{aspect-ratio:16 / 10}
+}
