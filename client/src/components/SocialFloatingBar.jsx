@@ -68,9 +68,9 @@ export default function SocialFloatingBar() {
 
   const socialLinks = {
     whatsapp: settings?.social?.whatsapp || `https://wa.me/91${phone}?text=${whatsappMsg}`,
-    youtube: settings?.social?.youtube || 'https://www.youtube.com/@ShriBrahmadevDevasthanKallali',
-    instagram: settings?.social?.instagram || 'https://www.instagram.com/shribrahmadevdevasthankallali/',
-    facebook: settings?.social?.facebook || 'https://www.facebook.com/shribrahmadevdevasthankallali',
+    youtube: settings?.social?.youtube || 'https://www.youtube.com/@ShriBrahmaDevDevasthan-w7l',
+    instagram: settings?.social?.instagram || 'https://www.instagram.com/shrikshetrabrahmadevdevasthan/',
+    facebook: settings?.social?.facebook || 'https://www.facebook.com/profile.php?id=61596923326343',
   };
 
   return (

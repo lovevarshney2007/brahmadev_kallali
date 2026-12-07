@@ -54,7 +54,7 @@ export default function Home() {
   const youtubeLiveUrl =
     settings?.social?.youtubeLive ||
     settings?.social?.youtube ||
-    'https://www.youtube.com/@ShriBrahmadevDevasthanKallali';
+    'https://www.youtube.com/@ShriBrahmaDevDevasthan-w7l';
 
   // Fetch approved photos and videos for gallery preview
   const [galleryPhotos, setGalleryPhotos] = useState([]);
