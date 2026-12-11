@@ -1,11 +1,10 @@
-import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState } from 'react';
 import { useSite } from '../SiteContext.jsx';
 
 /**
  * SocialFloatingBar:
  * Floating Social Media stack on the right edge of the screen (similar to Shirdi Saibaba Trust).
- * Hidden while hero slider is in view, visible on the rest of the page.
+ * Always visible, including over the hero slider.
  */
 export default function SocialFloatingBar() {
   const [collapsed, setCollapsed] = useState(() => {
@@ -15,49 +14,8 @@ export default function SocialFloatingBar() {
     return false;
   });
   const { lang, settings } = useSite();
-  const location = useLocation();
   const isMr = lang === 'mr';
 
-  const [isVisible, setIsVisible] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const isHome = location.pathname === '/' || location.pathname === '/about' || location.pathname === '/history' || location.pathname === '/worship' || location.pathname === '/festivals' || location.pathname === '/visit' || location.pathname === '/contact';
-    if (!isHome) return true;
-    if (location.hash || location.pathname !== '/') return window.scrollY > 200;
-    return false;
-  });
-
-  // Hide bar when hero slider is occupying the screen on homepage
-  useEffect(() => {
-    const isHome = location.pathname === '/' || location.pathname === '/about' || location.pathname === '/history' || location.pathname === '/worship' || location.pathname === '/festivals' || location.pathname === '/visit' || location.pathname === '/contact';
-    if (!isHome) {
-      setIsVisible(true);
-      return;
-    }
-
-    const checkSliderOverlap = () => {
-      const sliderEl = document.querySelector('.hero-slider-section') || document.querySelector('.hero-slider');
-      if (sliderEl) {
-        const rect = sliderEl.getBoundingClientRect();
-        // Visible only when slider has scrolled past upper viewport (bottom <= 80px, behind/above sticky header)
-        setIsVisible(rect.bottom <= 80);
-      } else {
-        setIsVisible(true);
-      }
-    };
-
-    checkSliderOverlap();
-    const t1 = setTimeout(checkSliderOverlap, 100);
-    const t2 = setTimeout(checkSliderOverlap, 400);
-
-    window.addEventListener('scroll', checkSliderOverlap, { passive: true });
-    window.addEventListener('resize', checkSliderOverlap, { passive: true });
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      window.removeEventListener('scroll', checkSliderOverlap);
-      window.removeEventListener('resize', checkSliderOverlap);
-    };
-  }, [location.pathname]);
 
   const phone = settings?.contact?.phone || '9503131031';
   const whatsappMsg = encodeURIComponent(
@@ -69,13 +27,13 @@ export default function SocialFloatingBar() {
   const socialLinks = {
     whatsapp: settings?.social?.whatsapp || `https://wa.me/91${phone}?text=${whatsappMsg}`,
     youtube: settings?.social?.youtube || 'https://www.youtube.com/@ShriBrahmaDevDevasthan-w7l',
-    instagram: settings?.social?.instagram || 'https://www.instagram.com/shrikshetrabrahmadevdevasthan/',
+    instagram: settings?.social?.instagram || 'https://www.instagram.com/shribrahmadevdevasthan/',
     facebook: settings?.social?.facebook || 'https://www.facebook.com/profile.php?id=61596923326343',
   };
 
   return (
     <aside
-      className={`social-floating-bar ${collapsed ? 'is-collapsed' : ''} ${isVisible ? 'is-visible' : 'is-hidden'}`}
+      className={`social-floating-bar ${collapsed ? 'is-collapsed' : ''} is-visible`}
       aria-label="सोशल मीडिया / Social Links"
     >
       {/* 1. Collapse / Expand Toggle Button */}
